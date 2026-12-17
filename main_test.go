@@ -108,3 +108,46 @@ func BenchmarkMaskEmail(b *testing.B) {
 		_, _ = MaskEmail("example@mail.com")
 	}
 }
+
+
+func TestDomainsCounter(t *testing.T) {
+	tests := []struct {
+		name    string
+		vars    []string
+		want    map[string]int
+		wantErr error
+	}{
+		{
+		name: "valid email", 
+		vars: []string{"example@mail.com", "example@mail.ru", "example@mail.su"}, 
+		want: map[string]int{"mail.com": 1, "mail.ru": 1, "mail.su": 1}, 
+		wantErr: nil,
+		},
+		{
+		name: "valid email 2 email.com", 
+		vars: []string{"example@mail.com", "example@mail.com", "example@mail.ru", "example@mail.su"}, 
+		want: map[string]int{"mail.com": 2, "mail.ru": 1, "mail.su": 1}, 
+		wantErr: nil,
+		},
+		{
+		name: "invalid email", 
+		vars: []string{"examp@le@mail.com", "example@mail.com", "example@mail.ru", "example@mail.su"}, 
+		want: map[string]int{"mail.com": 1, "mail.ru": 1, "mail.su": 1}, 
+		wantErr: nil,
+		},
+	}
+	
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := CountDomainsConcurrent(tc.vars)
+			
+
+			for dom, cnt := range tc.want {
+				if got[dom] != cnt {
+					t.Errorf("Got: %d != Want: %d\n", got[dom], cnt)
+				}
+			}
+		})
+	}
+
+}
